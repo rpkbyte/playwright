@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Live Comment Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: #121216;
+      --card-border: #23232a;
+      --card-hover: #18181f;
+      --text: #f4f4f5;
+      --text-muted: #94949e;
+      --tag1-color: #10b981;
+      --tag1-glow: rgba(16, 185, 129, 0.25);
+      --tag2-color: #a855f7;
+      --tag2-glow: rgba(168, 85, 247, 0.25);
+      --accent: #3b82f6;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+    }
+
+    .logo-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #fff;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #1c1c24;
+      border: 1px solid var(--card-border);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #71717a;
+    }
+
+    .status-dot.active {
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.15); }
+    }
+
+    /* Control Panel */
+    .control-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: flex-end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-group input {
+      background: #09090b;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1d4ed8;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-secondary {
+      background: #27272a;
+      color: #e4e4e7;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #3f3f46;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Battle Arena / Progress Bar */
+    .battle-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .battle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .fighter {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fighter.right {
+      text-align: right;
+    }
+
+    .fighter-tag {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .fighter.tag1 .fighter-tag { color: var(--tag1-color); }
+    .fighter.tag2 .fighter-tag { color: var(--tag2-color); }
+
+    .fighter-score {
+      font-size: 36px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .fighter-users {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .meter-container {
+      width: 100%;
+      height: 24px;
+      background: #1c1c24;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      border: 2px solid var(--card-border);
+      position: relative;
+    }
+
+    .meter-bar-left {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #10b981);
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 16px var(--tag1-glow);
+    }
+
+    .meter-bar-right {
+      height: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #c084fc);
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 16px var(--tag2-glow);
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* KPI Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Comments Live Feed */
+    .feed-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .feed-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      background: #09090b;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 260px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .comments-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .comments-list::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 999px;
+    }
+
+    .comment-item {
+      background: #0d0d10;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: background 0.15s;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .comment-item:hover {
+      background: #14141a;
+    }
+
+    .comment-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .comment-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .comment-author {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .comment-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .comment-tag-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-tag1 {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--tag1-color);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-tag2 {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--tag2-color);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .comment-text {
+      font-size: 13px;
+      color: #d4d4d8;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Logs Bar */
+    .log-bar {
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: #09090b;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #a1a1aa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .control-panel {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </div>
+        <div>
+          <h1>Instagram Live Comment Battle Tracker</h1>
+          <p>Real-time stream scraping using your logged-in Brave profile</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">IDLE</span>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <div class="control-panel">
+      <div class="input-group">
+        <label>Instagram Post URL</label>
+        <input type="text" id="postUrl" value="https://www.instagram.com/p/Df4AJ9eqjlE/">
+      </div>
+      <div class="input-group">
+        <label>Contestant 1 Hashtag</label>
+        <input type="text" id="tag1" value="#ScoutIsTheBoss">
+      </div>
+      <div class="input-group">
+        <label>Contestant 2 Hashtag</label>
+        <input type="text" id="tag2" value="#QaziIsTheBoss">
+      </div>
+      <div class="input-group">
+        <label>Max Scrolls</label>
+        <input type="number" id="maxScrolls" value="200" min="10" max="1000">
+      </div>
+      <div class="btn-group">
+        <button id="btnStart" class="btn-primary" onclick="startScraper()">▶ Start</button>
+        <button id="btnStop" class="btn-danger" onclick="stopScraper()" disabled>⏹ Stop</button>
+        <button id="btnExport" class="btn-secondary" onclick="exportData()">💾 Export JSON</button>
+      </div>
+    </div>
+
+    <!-- Battle Arena -->
+    <div class="battle-card">
+      <div class="battle-header">
+        <div class="fighter tag1">
+          <span class="fighter-tag" id="dispTag1">#ScoutIsTheBoss</span>
+          <span class="fighter-score" id="scoreTag1">0</span>
+          <span class="fighter-users" id="usersTag1">0 unique users</span>
+        </div>
+        <div style="font-weight: 800; font-size: 20px; color: #52525b;">VS</div>
+        <div class="fighter tag2 right">
+          <span class="fighter-tag" id="dispTag2">#QaziIsTheBoss</span>
+          <span class="fighter-score" id="scoreTag2">0</span>
+          <span class="fighter-users" id="usersTag2">0 unique users</span>
+        </div>
+      </div>
+      <div class="meter-container">
+        <div class="meter-bar-left" id="meterLeft" style="width: 50%;"></div>
+        <div class="meter-bar-right" id="meterRight" style="width: 50%;"></div>
+      </div>
+      <div class="meter-labels">
+        <span id="pctTag1">50.0%</span>
+        <span id="pctTag2">50.0%</span>
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-title">Total Comments Scraped</span>
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-sub" id="statSpeed">0 comments/min</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Total Unique Commenters</span>
+        <span class="stat-value" id="statUnique">0</span>
+        <span class="stat-sub">Spam deduplicated</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Current Scroll Progress</span>
+        <span class="stat-value" id="statScroll">0 / 200</span>
+        <span class="stat-sub" id="statHeight">Memory Safe</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Leader</span>
+        <span class="stat-value" id="statLeader" style="color: #a1a1aa; font-size: 22px;">--</span>
+        <span class="stat-sub" id="statLeadDiff">Awaiting scrape</span>
+      </div>
+    </div>
+
+    <!-- Comments Live Stream -->
+    <div class="feed-container">
+      <div class="feed-header">
+        <h2>
+          <span>🔴 Live Comments Stream</span>
+          <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">(Showing latest)</span>
+        </h2>
+        <input type="text" class="search-input" id="searchFilter" placeholder="Filter by user or text..." oninput="filterFeed()">
+      </div>
+
+      <div class="comments-list" id="commentsFeed">
+        <div class="empty-state" id="emptyFeed">
+          Kripya "Start" button dabayein taaki Instagram post se live comments yahan aana shuru hon.
+        </div>
+      </div>
+
+      <div class="log-bar">
+        <span id="logMessage">Ready. Make sure Brave browser is closed before clicking Start.</span>
+        <span id="timeElapsed">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let eventSource = null;
+    let allCommentsList = [];
+    let startTime = null;
+    let timerInterval = null;
+
+    // Connect to Server-Sent Events (SSE) stream
+    function initEventSource() {
+      if (eventSource) eventSource.close();
+
+      eventSource = new EventSource('/api/events');
+
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          handleServerUpdate(data);
+        } catch (e) {
+          console.error('Error parsing SSE event:', e);
+        }
+      };
+
+      eventSource.onerror = () => {
+        console.warn('SSE connection error, retrying...');
+      };
+    }
+
+    function handleServerUpdate(data) {
+      if (data.type === 'status') {
+        updateStatus(data.status, data.message);
+      } else if (data.type === 'update') {
+        renderLiveStats(data);
+      }
+    }
+
+    function updateStatus(status, message) {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const log = document.getElementById('logMessage');
+      const btnStart = document.getElementById('btnStart');
+      const btnStop = document.getElementById('btnStop');
+
+      text.innerText = status.toUpperCase();
+      if (message) log.innerText = message;
+
+      if (status === 'running') {
+        dot.className = 'status-dot active';
+        btnStart.disabled = true;
+        btnStop.disabled = false;
+        if (!startTime) {
+          startTime = Date.now();
+          timerInterval = setInterval(updateTimer, 1000);
+        }
+      } else {
+        dot.className = 'status-dot';
+        btnStart.disabled = false;
+        btnStop.disabled = true;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+    }
+
+    function updateTimer() {
+      if (!startTime) return;
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const secs = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('timeElapsed').innerText = `${mins}:${secs}`;
+    }
+
+    function renderLiveStats(data) {
+      const { stats, newComments, currentScroll, maxScrolls } = data;
+
+      document.getElementById('dispTag1').innerText = stats.tag1;
+      document.getElementById('dispTag2').innerText = stats.tag2;
+
+      document.getElementById('scoreTag1').innerText = stats.tag1Count.toLocaleString();
+      document.getElementById('scoreTag2').innerText = stats.tag2Count.toLocaleString();
+
+      document.getElementById('usersTag1').innerText = `${stats.tag1Users} unique users`;
+      document.getElementById('usersTag2').innerText = `${stats.tag2Users} unique users`;
+
+      const totalBattle = stats.tag1Count + stats.tag2Count;
+      let pct1 = 50.0;
+      let pct2 = 50.0;
+      if (totalBattle > 0) {
+        pct1 = ((stats.tag1Count / totalBattle) * 100);
+        pct2 = ((stats.tag2Count / totalBattle) * 100);
+      }
+
+      document.getElementById('meterLeft').style.width = `${pct1}%`;
+      document.getElementById('meterRight').style.width = `${pct2}%`;
+      document.getElementById('pctTag1').innerText = `${pct1.toFixed(1)}%`;
+      document.getElementById('pctTag2').innerText = `${pct2.toFixed(1)}%`;
+
+      document.getElementById('statTotal').innerText = stats.totalScraped.toLocaleString();
+      document.getElementById('statUnique').innerText = stats.totalUniqueUsers.toLocaleString();
+      document.getElementById('statScroll').innerText = `${currentScroll} / ${maxScrolls}`;
+
+      // Leader
+      const leaderEl = document.getElementById('statLeader');
+      const leadDiff = document.getElementById('statLeadDiff');
+      if (stats.tag1Count > stats.tag2Count) {
+        leaderEl.innerText = stats.tag1;
+        leaderEl.style.color = 'var(--tag1-color)';
+        leadDiff.innerText = `Leading by ${(stats.tag1Count - stats.tag2Count).toLocaleString()} votes`;
+      } else if (stats.tag2Count > stats.tag1Count) {
+        leaderEl.innerText = stats.tag2;
+        leaderEl.style.color = 'var(--tag2-color)';
+        leadDiff.innerText = `Leading by ${(stats.tag2Count - stats.tag1Count).toLocaleString()} votes`;
+      } else {
+        leaderEl.innerText = 'TIE (Barabar)';
+        leaderEl.style.color = '#a1a1aa';
+        leadDiff.innerText = 'Both tags equal';
+      }
+
+      // Add new comments to feed
+      if (newComments && newComments.length > 0) {
+        allCommentsList.unshift(...newComments);
+        appendCommentsToDOM(newComments, stats.tag1, stats.tag2);
+      }
+    }
+
+    function appendCommentsToDOM(comments, tag1, tag2) {
+      const feed = document.getElementById('commentsFeed');
+      const empty = document.getElementById('emptyFeed');
+      if (empty) empty.remove();
+
+      const tag1Norm = tag1.toLowerCase();
+      const tag2Norm = tag2.toLowerCase();
+
+      comments.forEach(c => {
+        const item = document.createElement('div');
+        item.className = 'comment-item';
+
+        const hasTag1 = c.text.toLowerCase().includes(tag1Norm);
+        const hasTag2 = c.text.toLowerCase().includes(tag2Norm);
+
+        let badgeHtml = '';
+        if (hasTag1) {
+          badgeHtml += `<span class="comment-tag-badge badge-tag1">${tag1}</span>`;
+        }
+        if (hasTag2) {
+          badgeHtml += `<span class="comment-tag-badge badge-tag2">${tag2}</span>`;
+        }
+
+        const initial = (c.author && c.author[0] ? c.author[0].toUpperCase() : 'U');
+
+        item.innerHTML = `
+          <div class="comment-avatar">${initial}</div>
+          <div class="comment-content">
+            <div class="comment-meta">
+              <span class="comment-author">@${c.author}</span>
+              <span class="comment-time">${c.time || ''}</span>
+              ${badgeHtml}
+            </div>
+            <div class="comment-text">${escapeHtml(c.text)}</div>
+          </div>
+        `;
+
+        feed.insertBefore(item, feed.firstChild);
+      });
+
+      // Keep max 250 in DOM for speed
+      while (feed.children.length > 250) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function filterFeed() {
+      const query = document.getElementById('searchFilter').value.toLowerCase().trim();
+      const items = document.querySelectorAll('.comment-item');
+      items.forEach(el => {
+        if (!query) {
+          el.style.display = 'flex';
+        } else {
+          const text = el.innerText.toLowerCase();
+          el.style.display = text.includes(query) ? 'flex' : 'none';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag] || tag));
+    }
+
+    async function startScraper() {
+      const postUrl = document.getElementById('postUrl').value.trim();
+      const tag1 = document.getElementById('tag1').value.trim();
+      const tag2 = document.getElementById('tag2').value.trim();
+      const maxScrolls = parseInt(document.getElementById('maxScrolls').value, 10) || 200;
+
+      // Reset list & timer
+      allCommentsList = [];
+      const feed = document.getElementById('commentsFeed');
+      feed.innerHTML = '<div class="empty-state">Starting Brave session... Initializing scraping engine...</div>';
+      startTime = Date.now();
+
+      try {
+        const res = await fetch('/api/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postUrl, tag1, tag2, maxScrolls })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          alert('Error starting scraper: ' + json.error);
+        }
+      } catch (err) {
+        alert('Could not start: ' + err.message);
+      }
+    }
+
+    async function stopScraper() {
+      try {
+        await fetch('/api/stop', { method: 'POST' });
+      } catch (err) {
+        console.error('Stop error:', err);
+      }
+    }
+
+    function exportData() {
+      window.location.href = '/api/export';
+    }
+
+    // Connect SSE on load
+    window.addEventListener('load', () => {
+      initEventSource();
+    });
+  </script>
+</body>
+</html>

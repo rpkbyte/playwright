@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "start": "node server.js",
+    "dashboard": "node server.js",
+    "scrape": "node braveScraper.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
