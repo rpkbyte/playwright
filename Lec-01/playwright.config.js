@@ -40,6 +40,9 @@ export default defineConfig({
       use: { 
         ...devices['Desktop Chrome'],
         // viewport:{width:2560 ,height:1440}
+        screenshot:"on",
+        video:"on",
+        trace:"on"
       },
     },
 
